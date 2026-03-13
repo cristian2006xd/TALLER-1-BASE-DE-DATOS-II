@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <title>Gestión</title>
+</head>
+
+<body>
+    <h2>Agregar Usuario</h2>
+    <input id="uNick" placeholder="Nickname"><input id="uEmail" placeholder="Email"><select id="uEst">
+        <option>Activo</option>
+        <option>Inactivo</option>
+    </select>
+    <button
+        onclick="enviar('usuarios', {nickname: document.getElementById('uNick').value, email: document.getElementById('uEmail').value, estado_cuenta: document.getElementById('uEst').value})">Guardar
+        Usuario</button>
+
+    <h2>Agregar Juego</h2>
+    <input id="jTit" placeholder="Título"><input id="jGen" placeholder="Género"><input id="jPre"
+        placeholder="Precio"><input id="jSto" placeholder="Stock">
+    <button
+        onclick="enviar('juegos', {titulo: document.getElementById('jTit').value, genero: document.getElementById('jGen').value, precio: document.getElementById('jPre').value, stock_licencias: document.getElementById('jSto').value})">Guardar
+        Juego</button>
+
+    <h2>Registrar Venta</h2>
+    <input id="vUser" placeholder="ID Usuario"><input id="vJuego" placeholder="ID Juego"><input id="vMon"
+        placeholder="Monto">
+    <button
+        onclick="enviar('ventas', {id_usuario: document.getElementById('vUser').value, id_juego: document.getElementById('vJuego').value, monto_total: document.getElementById('vMon').value})">Registrar
+        Venta</button>
+
+    <h2>Biblioteca de Juegos</h2>
+    <table border="1" id="tabla">
+        <tr>
+            <th>Nickname</th>
+            <th>Título</th>
+        </tr>
+    </table>
+
+    <script>
+        async function cargar() {
+            const res = await fetch('http://localhost:3000/api/biblioteca');
+            const data = await res.json();
+            const tabla = document.getElementById('tabla');
+            tabla.innerHTML = '<tr><th>Nickname</th><th>Título</th></tr>';
+            data.forEach(i => tabla.innerHTML += `<tr><td>${i.nickname}</td><td>${i.titulo_juego}</td></tr>`);
+        }
+        async function enviar(ruta, datos) {
+            const response = await fetch(`http://localhost:3000/api/${ruta}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(datos)
+            });
+            if (response.ok) {
+                alert('¡Éxito! Los datos se han guardado correctamente en la tabla ' + ruta);
+                cargar();
+            } else {
+                alert('Hubo un error al guardar los datos.');
+            }
+        }
+
+
+        window.onload = cargar;
+    </script>
+</body>
+
+</html>
